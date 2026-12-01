@@ -1,0 +1,873 @@
+<title>Kannada Corpus, Phase 1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Tamma+2:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+Kannada:wght@400;500;600&display=swap">
+<style>
+/* Layout: lab notebook. A sticky step index on the left follows the assignment's
+   own sequence; the right column reads top to bottom like the report.
+   Accent: the Kannada flag's turmeric yellow and kumkum red, used only as a thin
+   rule and for emphasis. Charts use the validated categorical palette. */
+:root {
+  --paper: #f8f9fa;
+  --card: #ffffff;
+  --ink: #15181d;
+  --ink-2: #5a6270;
+  --ink-3: #8a919c;
+  --rule: #e2e5ea;
+  --axis: #c2c7cf;
+  --grid: #eceef1;
+  --kumkum: #b8231f;
+  --kumkum-wash: #fbeceb;
+  --turmeric: #e8a200;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --font-ui: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-kn: "Noto Sans Kannada", "Nirmala UI", "Tunga", "Kedage", sans-serif;
+  --font-display: "Baloo Tamma 2", "Noto Sans Kannada", "Nirmala UI", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --r: 10px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #111317; --card: #181b20; --ink: #eceef1; --ink-2: #a2a9b4; --ink-3: #737b87;
+    --rule: #2a2f37; --axis: #474d57; --grid: #23272e;
+    --kumkum: #f0675f; --kumkum-wash: #2a1816; --turmeric: #f2b632;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #111317; --card: #181b20; --ink: #eceef1; --ink-2: #a2a9b4; --ink-3: #737b87;
+  --rule: #2a2f37; --axis: #474d57; --grid: #23272e;
+  --kumkum: #f0675f; --kumkum-wash: #2a1816; --turmeric: #f2b632;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--paper); color: var(--ink); font: 400 15px/1.6 var(--font-ui);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0 48px;
+}
+.kn { font-family: var(--font-kn); }
+.mono, code, pre { font-family: var(--font-mono); }
+.num { font-variant-numeric: tabular-nums; }
+a { color: var(--kumkum); text-underline-offset: 2px; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--kumkum); outline-offset: 2px; border-radius: 4px;
+}
+h1, h2, h3 { text-wrap: balance; margin: 0; }
+p { margin: 0; }
+
+/* flag rule */
+.flag { height: 5px; display: grid; grid-template-columns: 1fr 1fr; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+.flag::before { content: ""; background: var(--turmeric); }
+.flag::after { content: ""; background: var(--kumkum); }
+
+.shell { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 900px) { .shell { grid-template-columns: minmax(0, 1fr); gap: 0; } nav.toc { display: none; } }
+
+nav.toc { position: sticky; top: env(safe-area-inset-top, 0px); align-self: start; padding-top: 40px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: step; }
+nav.toc a {
+  display: block; padding: 5px 10px; border-radius: 6px;
+  color: var(--ink-2); text-decoration: none; font-size: 13.5px; line-height: 1.35;
+}
+nav.toc a:hover { background: var(--card); color: var(--ink); }
+nav.toc a.on { color: var(--ink); background: var(--card); box-shadow: inset 2px 0 0 var(--kumkum); }
+.toc-title { font: 600 11px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 10px 8px; }
+
+main { min-width: 0; display: grid; gap: 64px; padding-top: 40px; }
+/* grid children default to min-width:auto, so a wide <pre> or table would widen the page */
+main > *, section > *, .card > *, .hero > * { min-width: 0; }
+
+/* hero */
+.hero { display: grid; gap: 20px; }
+.eyebrow { font: 600 12px var(--font-ui); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.hero-word { font: 700 clamp(64px, 11vw, 120px)/1.12 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+.hero-word em { font-style: normal; color: var(--kumkum); }
+.hero h1 { font: 600 clamp(24px, 3.2vw, 32px)/1.2 var(--font-ui); }
+.lede { color: var(--ink-2); max-width: 66ch; font-size: 16.5px; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: var(--r); overflow: hidden; }
+@media (max-width: 720px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat { background: var(--card); padding: 16px 18px; display: grid; gap: 2px; align-content: start; }
+.stat b { font: 600 clamp(24px, 3vw, 30px)/1.15 var(--font-ui); }
+.stat span { font-size: 13px; color: var(--ink-2); }
+.stat small { font-size: 12px; color: var(--ink-3); }
+
+/* sections */
+section { display: grid; gap: 22px; scroll-margin-top: 24px; }
+.sec-head { display: grid; gap: 8px; }
+.step { font: 500 12px var(--font-mono); color: var(--kumkum); letter-spacing: .04em; }
+section h2 { font: 600 clamp(22px, 2.6vw, 27px)/1.25 var(--font-ui); }
+.sec-head p { color: var(--ink-2); max-width: 70ch; }
+h3 { font: 600 16px/1.35 var(--font-ui); }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--r); padding: 20px; display: grid; gap: 14px; min-width: 0; }
+.card-head { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; justify-content: space-between; }
+.card-head p { color: var(--ink-2); font-size: 13.5px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 820px) { .grid2 { grid-template-columns: minmax(0, 1fr); } }
+.note { font-size: 13.5px; color: var(--ink-2); }
+
+/* finding callouts */
+.finding { border-left: 3px solid var(--kumkum); background: var(--kumkum-wash); padding: 12px 16px; border-radius: 0 8px 8px 0; display: grid; gap: 4px; }
+.finding b { font-weight: 600; }
+.finding p { font-size: 14.5px; }
+
+/* tables */
+.tbl-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 600; color: var(--ink-2); font-size: 12px; letter-spacing: .02em; white-space: nowrap; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--paper) 70%, transparent); }
+
+/* controls */
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; background: var(--paper); }
+.seg button { font: 500 13px var(--font-ui); color: var(--ink-2); background: none; border: 0; padding: 6px 12px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--rule); }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--ink); box-shadow: inset 0 -2px 0 var(--kumkum); }
+.seg button:hover { color: var(--ink); }
+select, input[type="search"] {
+  font: 400 14px var(--font-ui); color: var(--ink); background: var(--paper); border: 1px solid var(--rule);
+  border-radius: 8px; padding: 6px 10px;
+}
+input[type="search"] { font-family: var(--font-kn), var(--font-ui); min-width: 0; width: 100%; font-size: 16px; padding: 10px 12px; }
+
+/* legends & charts */
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.chart { position: relative; width: 100%; min-width: 0; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { font: 11px var(--font-ui); fill: var(--ink-2); }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .axisline { stroke: var(--axis); stroke-width: 1; }
+.chart .axis-title { fill: var(--ink-2); font-size: 11.5px; }
+.chart .xhair { stroke: var(--ink-3); stroke-width: 1; }
+.tip {
+  position: absolute; pointer-events: none; background: var(--card); color: var(--ink); border: 1px solid var(--rule);
+  box-shadow: 0 6px 20px rgb(0 0 0 / .12); border-radius: 8px; padding: 8px 10px; font-size: 12.5px; line-height: 1.45;
+  white-space: nowrap; z-index: 5; transform: translate(-50%, calc(-100% - 12px));
+}
+.tip .k { color: var(--ink-2); }
+.tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+/* html bar list */
+.bars { display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: minmax(90px, 32%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; padding: 2px 4px; border-radius: 6px; }
+.bar-row:hover { background: var(--paper); }
+.bar-row .lab { overflow-wrap: anywhere; }
+.bar-row .track { height: 14px; display: flex; align-items: center; }
+.bar-row .fill { height: 12px; border-radius: 0 4px 4px 0; background: var(--s1); min-width: 2px; }
+.bar-row .val { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 12.5px; text-align: right; }
+button.bar-row { all: unset; display: grid; grid-template-columns: minmax(90px, 32%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 13.5px; padding: 3px 4px; border-radius: 6px; cursor: pointer; }
+button.bar-row[aria-pressed="true"] { background: var(--kumkum-wash); }
+button.bar-row:focus-visible { outline: 2px solid var(--kumkum); }
+
+/* word chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font-family: var(--font-kn); font-size: 14px; background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 2px 8px; max-width: 100%; overflow-wrap: anywhere; }
+.chip small { font-family: var(--font-mono); color: var(--ink-3); font-size: 11px; margin-left: 6px; }
+
+/* pipeline */
+.pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
+@media (max-width: 760px) { .pipe { grid-template-columns: minmax(0, 1fr); } }
+.pipe > div { padding: 16px; border: 1px solid var(--rule); background: var(--card); display: grid; gap: 6px; align-content: start; position: relative; }
+.pipe > div + div { border-left: 0; }
+@media (max-width: 760px) { .pipe > div + div { border-left: 1px solid var(--rule); border-top: 0; } }
+.pipe > div:first-child { border-radius: var(--r) 0 0 var(--r); }
+.pipe > div:last-child { border-radius: 0 var(--r) var(--r) 0; }
+@media (max-width: 760px) { .pipe > div:first-child { border-radius: var(--r) var(--r) 0 0; } .pipe > div:last-child { border-radius: 0 0 var(--r) var(--r); } }
+.pipe .folder { font: 500 12px var(--font-mono); color: var(--kumkum); }
+.pipe b { font-size: 20px; font-weight: 600; }
+.pipe p { font-size: 13px; color: var(--ink-2); }
+
+pre.term { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; font-size: 12px; line-height: 1.55; overflow-x: auto; margin: 0; color: var(--ink-2); white-space: pre; }
+
+/* akshara demo */
+.ak-demo { display: grid; gap: 10px; }
+.ak-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ak-row .lbl { font: 500 11px var(--font-mono); color: var(--ink-3); width: 104px; }
+.ak { font-family: var(--font-kn); font-size: 22px; border: 1px solid var(--rule); border-radius: 6px; padding: 2px 10px; background: var(--paper); }
+.cp { font: 12px var(--font-mono); border: 1px dashed var(--axis); border-radius: 4px; padding: 3px 6px; color: var(--ink-2); }
+.cp span { font-family: var(--font-kn); font-size: 16px; color: var(--ink); margin-right: 4px; }
+
+details.tv { font-size: 13px; }
+details.tv summary { cursor: pointer; color: var(--ink-2); width: fit-content; }
+details.tv[open] summary { margin-bottom: 8px; }
+
+.lookup-out { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--rule); border-radius: 8px; overflow: hidden; border: 1px solid var(--rule); }
+.lookup-out > div { background: var(--card); padding: 10px 12px; display: grid; }
+.lookup-out b { font-size: 20px; font-weight: 600; }
+.lookup-out span { font-size: 12px; color: var(--ink-2); }
+.sent-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.sent-list li { font-family: var(--font-kn); font-size: 15px; padding: 8px 12px; background: var(--paper); border-radius: 6px; border: 1px solid var(--rule); overflow-wrap: anywhere; }
+.sent-list li small { font: 11px var(--font-mono); color: var(--ink-3); display: block; }
+.obs { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.obs li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; }
+.obs li > span { font: 600 13px var(--font-mono); color: var(--kumkum); padding-top: 2px; }
+.obs li p { max-width: 72ch; }
+.obs li p b { font-weight: 600; }
+footer { color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--rule); padding-top: 20px; display: grid; gap: 8px; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="flag" aria-hidden="true"></div>
+<div class="shell">
+  <nav class="toc" aria-label="Steps">
+    <p class="toc-title">Contents</p>
+    <ol id="toc"></ol>
+  </nav>
+
+  <main>
+    <header class="hero" id="top">
+      <p class="eyebrow">NLP Experiential Learning · Phase 1</p>
+      <div class="hero-word kn" lang="kn">ಕನ್ನಡ <em>ಪಠ್ಯ</em></div>
+      <h1>Building a clean Kannada text corpus and measuring it</h1>
+      <p class="lede">We collected Kannada text from four sources, converted it to plain UTF-8, measured it,
+        cleaned it based on what the measurements exposed, split it into sentences, and studied how long
+        Kannada words and sentences are. Every number on this page is computed from the corpus itself.</p>
+      <div class="stats">
+        <div class="stat"><span>Clean word tokens</span><b class="num" data-k="clean.total.tokens" data-f="compact"></b><small>from <span data-k="raw.total.tokens" data-f="compact"></span> raw tokens</small></div>
+        <div class="stat"><span>Distinct word types</span><b class="num" data-k="clean.total.types" data-f="compact"></b><small><span data-k="clean.total.hapax_pct_of_types" data-f="pct"></span> occur only once</small></div>
+        <div class="stat"><span>Sentences</span><b class="num" data-k="lengths.total.sentence_length_words.n" data-f="compact"></b><small>one per line</small></div>
+        <div class="stat"><span>Sources</span><b class="num">4</b><small>encyclopedia, literature, news</small></div>
+      </div>
+    </header>
+
+    <section id="s-sources" data-step="1–3" data-title="Collect the corpus">
+      <div class="sec-head">
+        <span class="step">Steps 1–3</span>
+        <h2>Four sources of Kannada text</h2>
+        <p>Kannada was chosen as the team's language. To get both volume and variety we combined an encyclopedia,
+          a literary archive, news we scraped ourselves, and a sample of a large public news crawl.</p>
+      </div>
+      <div class="card">
+        <div class="tbl-wrap"><table id="tbl-sources"></table></div>
+        <p class="note">Raw tokens are whitespace-separated strings before cleaning; clean tokens are valid Kannada words after cleaning.</p>
+      </div>
+    </section>
+
+    <section id="s-text" data-step="3" data-title="Convert to plain text">
+      <div class="sec-head">
+        <span class="step">Step 3</span>
+        <h2>From downloads to plain UTF-8 text</h2>
+        <p>Each source arrived in a different format: compressed XML wikitext, HTML pages, and raw text slices.
+          Markup and headers were removed and every file was checked with the Unix <code>file</code> command.</p>
+      </div>
+      <div class="pipe" id="pipe"></div>
+      <div class="card">
+        <div class="card-head"><h3>Format check</h3><p>Output of <code>scripts/03_check_format.sh</code></p></div>
+        <pre class="term" id="fmt"></pre>
+      </div>
+    </section>
+
+    <section id="s-raw" data-step="4–6" data-title="First look at the raw data">
+      <div class="sec-head">
+        <span class="step">Steps 4–6 · first pass</span>
+        <h2>What the raw corpus really contains</h2>
+        <p>The first type–token analysis used the simplest definition: a token is anything between two spaces.
+          Classifying those <span data-k="raw.total.tokens" data-f="int"></span> tokens shows why that definition is not good enough.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Raw tokens by kind</h3><p>Select a row to see its most frequent examples</p></div>
+        <div class="bars" id="raw-cats" role="group" aria-label="Raw token categories"></div>
+        <div id="raw-cat-ex" class="chips" aria-live="polite"></div>
+      </div>
+      <div class="grid2" id="raw-findings"></div>
+    </section>
+
+    <section id="s-clean" data-step="7" data-title="Clean and repeat">
+      <div class="sec-head">
+        <span class="step">Step 7</span>
+        <h2>Cleaning, rule by rule</h2>
+        <p>Each rule below answers a specific problem found in the first pass. Lines are removed only for a stated reason,
+          and the analysis was then repeated on the cleaned text.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Lines removed per rule</h3><p>Lines are paragraphs (Wikipedia, news) or sentences (IndicCorp)</p></div>
+        <div class="tbl-wrap"><table id="tbl-rules"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Examples of removed text</h3>
+          <div class="seg" id="rule-tabs" role="group" aria-label="Rule"></div></div>
+        <ul class="sent-list" id="rule-ex"></ul>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Before and after cleaning</h3><p>Whole corpus</p></div>
+        <div class="tbl-wrap"><table id="tbl-ba"></table></div>
+      </div>
+    </section>
+
+    <section id="s-tt" data-step="4" data-title="Type–token analysis">
+      <div class="sec-head">
+        <span class="step">Step 4 · clean pass</span>
+        <h2>Type–token analysis</h2>
+        <p>Corpus size is <b data-k="clean.total.tokens" data-f="int"></b> word tokens over
+          <b data-k="clean.total.types" data-f="int"></b> distinct types (type–token ratio
+          <span data-k="clean.total.ttr" data-f="dec4"></span>). The most frequent words are function words and postpositions.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Most frequent words</h3>
+          <div class="controls">
+            <div class="seg" id="tt-stage" role="group" aria-label="Stage"><button aria-pressed="false" data-v="raw">Raw</button><button aria-pressed="true" data-v="clean">Clean</button></div>
+            <label class="note" for="tt-src">Source</label>
+            <select id="tt-src"><option value="total">All sources</option></select>
+          </div>
+        </div>
+        <div class="bars" id="tt-bars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Look up a word</h3><p>Ranks and counts for the <span data-k="lookupN" data-f="int"></span> most frequent clean types</p></div>
+        <input type="search" id="lookup" placeholder="ಕನ್ನಡ ಪದ ಟೈಪ್ ಮಾಡಿ, e.g. ಸರ್ಕಾರ" autocomplete="off" lang="kn" aria-label="Kannada word">
+        <div id="lookup-out" aria-live="polite"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Spelling variants that remain</h3><p>The same word written two ways counts as two types</p></div>
+        <div class="tbl-wrap"><table id="tbl-var"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Frequency of frequencies</h3><p>How many types occur exactly <i>n</i> times (clean corpus)</p></div>
+        <div class="bars" id="fof"></div>
+      </div>
+    </section>
+
+    <section id="s-cov" data-step="5" data-title="Coverage analysis">
+      <div class="sec-head">
+        <span class="step">Step 5</span>
+        <h2>Coverage: how many words do you need?</h2>
+        <p>Sort the types by frequency and keep adding them until they account for a given share of all running words.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Coverage curve</h3>
+          <div class="seg" id="cov-mode" role="group" aria-label="Compare"><button aria-pressed="true" data-v="stage">Raw vs clean</button><button aria-pressed="false" data-v="source">By source</button></div>
+        </div>
+        <div class="legend" id="cov-legend"></div>
+        <div class="chart" id="cov-chart"></div>
+        <details class="tv"><summary>Show as table</summary><div class="tbl-wrap"><table id="tbl-cov"></table></div></details>
+      </div>
+      <div class="grid2" id="cov-findings"></div>
+    </section>
+
+    <section id="s-laws" data-step="5" data-title="Zipf and Heaps">
+      <div class="sec-head">
+        <span class="step">Step 5 · extension</span>
+        <h2>Zipf's law and Heaps' law</h2>
+        <p>Two classic regularities explain the coverage numbers: a few words are extremely frequent, and the vocabulary never stops growing.</p>
+      </div>
+      <div class="grid2">
+        <div class="card"><div class="card-head"><h3>Zipf: rank vs frequency</h3></div><div class="legend" id="zipf-legend"></div><div class="chart" id="zipf-chart"></div></div>
+        <div class="card"><div class="card-head"><h3>Heaps: vocabulary growth</h3></div><div class="legend" id="heaps-legend"></div><div class="chart" id="heaps-chart"></div></div>
+      </div>
+      <div class="grid2" id="law-findings"></div>
+    </section>
+
+    <section id="s-seg" data-step="8" data-title="Sentence segmentation">
+      <div class="sec-head">
+        <span class="step">Step 8</span>
+        <h2>Splitting paragraphs into sentences</h2>
+        <p>Kannada ends sentences with <code>.</code> <code>?</code> <code>!</code>, but the full stop also marks abbreviations and initials.
+          Our splitter refuses to break after the cases below, and repairs a missing space after a full stop.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Full stops that are not sentence ends</h3><p>Counts over the whole corpus</p></div>
+        <div class="tbl-wrap"><table id="tbl-seg"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Compared with the IndicNLP library</h3><p>Same random paragraphs, both splitters</p></div>
+        <div class="tbl-wrap"><table id="tbl-cmp"></table></div>
+        <p class="note">Words before a full stop where only IndicNLP split the sentence:</p>
+        <div class="chips" id="cmp-words"></div>
+      </div>
+    </section>
+
+    <section id="s-len" data-step="9" data-title="Length analysis">
+      <div class="sec-head">
+        <span class="step">Step 9</span>
+        <h2>Sentence length and word length</h2>
+        <p>Sentence length is counted in words. Word length is counted two ways, because what a reader sees as one letter
+          is often several Unicode characters.</p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Sentence length distribution</h3><p>Share of sentences with each length, by source</p></div>
+        <div class="legend" id="sl-legend"></div>
+        <div class="chart" id="sl-chart"></div>
+        <div class="tbl-wrap"><table id="tbl-sl"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>One word, two lengths</h3><p>Aksharas are what a reader counts; code points are what a computer stores</p></div>
+        <div class="ak-demo" id="ak-demo"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>Word length distribution</h3>
+          <div class="controls">
+            <div class="seg" id="wl-unit" role="group" aria-label="Unit"><button aria-pressed="true" data-v="aksharas">Aksharas</button><button aria-pressed="false" data-v="codepoints">Code points</button></div>
+            <div class="seg" id="wl-w" role="group" aria-label="Weighting"><button aria-pressed="true" data-v="tokens">Running text</button><button aria-pressed="false" data-v="types">Vocabulary</button></div>
+          </div>
+        </div>
+        <div class="chart" id="wl-chart"></div>
+        <p class="note" id="wl-note"></p>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Longest word types</h3><p>Often compounds, or words run together without a space</p></div>
+        <div class="chips" id="longwords"></div>
+      </div>
+    </section>
+
+    <section id="s-obs" data-step="10" data-title="Observations">
+      <div class="sec-head">
+        <span class="step">Step 10</span>
+        <h2>Observations and inferences</h2>
+        <p>What the experiments show, and what we will carry into phase 2.</p>
+      </div>
+      <ol class="obs" id="obs"></ol>
+    </section>
+
+    <footer>
+      <p>Reproduce: run the scripts in <code>scripts/</code> in numeric order (see README). Data generated <span data-k="generated"></span>.</p>
+    </footer>
+  </main>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/null</script>
+<script>/*__OBSERVATIONS__*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("data").textContent);
+D.lookupN = D.lookup.length;
+const SRC = ["wikipedia", "wikisource", "news", "indiccorp"];
+const SRC_LABEL = { wikipedia: "Wikipedia", wikisource: "Wikisource", news: "Kannada Prabha", indiccorp: "IndicCorp v2" };
+const SER = ["--s1", "--s2", "--s3", "--s4"];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $ = s => document.querySelector(s);
+const el = (tag, attrs = {}, html) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- number formatting & binding ---------- */
+const nf = new Intl.NumberFormat("en-IN");          // Indian grouping: 12,34,567
+const nfe = new Intl.NumberFormat("en-US");
+const F = {
+  int: v => nfe.format(Math.round(v)),
+  compact: v => v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : v >= 1e4 ? (v / 1e3).toFixed(0) + "K" : nfe.format(v),
+  pct: v => (+v).toFixed(1) + "%",
+  dec3: v => (+v).toFixed(3), dec4: v => (+v).toFixed(4), dec2: v => (+v).toFixed(2), dec1: v => (+v).toFixed(1),
+  raw: v => v,
+  bytes: v => v >= 1e9 ? (v / 1e9).toFixed(2) + " GB" : (v / 1e6).toFixed(0) + " MB",
+};
+const get = (path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), D);
+function bind(root = document) {
+  root.querySelectorAll("[data-k]").forEach(n => {
+    const v = get(n.dataset.k);
+    n.textContent = v == null ? "—" : F[n.dataset.f || "raw"](v);
+  });
+}
+
+/* ---------- toc ---------- */
+(function toc() {
+  const ol = $("#toc");
+  document.querySelectorAll("main section").forEach(s => {
+    const li = el("li"); const a = el("a", { href: "#" + s.id });
+    a.textContent = s.dataset.title;
+    li.append(a); ol.append(li);
+  });
+  const links = [...ol.querySelectorAll("a")];
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); });
+  }, { rootMargin: "-30% 0px -60% 0px" });
+  document.querySelectorAll("main section").forEach(s => io.observe(s));
+})();
+
+/* ---------- segmented buttons ---------- */
+function seg(id, onChange) {
+  const g = $(id);
+  g.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    onChange(b.dataset.v);
+  });
+  return () => g.querySelector('[aria-pressed="true"]').dataset.v;
+}
+
+/* ---------- html bar list ---------- */
+function barList(container, rows, { fmt = F.int, color = "--s1", kn = false, max } = {}) {
+  container.innerHTML = "";
+  const m = max ?? Math.max(...rows.map(r => r.value));
+  rows.forEach(r => {
+    const row = el("div", { class: "bar-row" });
+    row.innerHTML = `<span class="lab ${kn ? "kn" : ""}">${esc(r.label)}</span>
+      <span class="track"><span class="fill" style="width:${(100 * r.value / m).toFixed(2)}%;background:var(${color})"></span></span>
+      <span class="val">${fmt(r.value)}${r.sub ? ` <span style="color:var(--ink-3)">${r.sub}</span>` : ""}</span>`;
+    container.append(row);
+  });
+}
+
+/* ---------- svg line chart (crosshair + tooltip) ---------- */
+const SVGNS = "http://www.w3.org/2000/svg";
+const sv = (tag, a = {}) => { const e = document.createElementNS(SVGNS, tag); for (const [k, v] of Object.entries(a)) e.setAttribute(k, v); return e; };
+function logTicks(lo, hi) { const t = []; for (let p = Math.floor(Math.log10(lo)); p <= Math.ceil(Math.log10(hi)); p++) { const v = 10 ** p; if (v >= lo * 0.999 && v <= hi * 1.001) t.push(v); } return t; }
+function niceTicks(lo, hi, n = 5) {
+  const span = hi - lo, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => span / s <= n) || mag * 10;
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10)); return t;
+}
+function lineChart(box, cfg) {
+  const draw = () => {
+    box.innerHTML = "";
+    const W = Math.max(300, box.clientWidth), H = cfg.height || Math.round(Math.min(360, Math.max(240, W * 0.5)));
+    const m = { l: 58, r: 16, t: 12, b: 42 };
+    const all = cfg.series.flatMap(s => s.points);
+    let [x0, x1] = cfg.xDomain || [Math.min(...all.map(p => p[0])), Math.max(...all.map(p => p[0]))];
+    let [y0, y1] = cfg.yDomain || [cfg.yLog ? Math.min(...all.map(p => p[1])) : 0, Math.max(...all.map(p => p[1]))];
+    const sx = cfg.xLog ? v => m.l + (Math.log10(v) - Math.log10(x0)) / (Math.log10(x1) - Math.log10(x0)) * (W - m.l - m.r)
+                        : v => m.l + (v - x0) / (x1 - x0) * (W - m.l - m.r);
+    const sy = cfg.yLog ? v => H - m.b - (Math.log10(v) - Math.log10(y0)) / (Math.log10(y1) - Math.log10(y0)) * (H - m.t - m.b)
+                        : v => H - m.b - (v - y0) / (y1 - y0) * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.label || "" });
+    const xt = cfg.xTicks || (cfg.xLog ? logTicks(x0, x1) : niceTicks(x0, x1, 6));
+    if (!cfg.yDomain && !cfg.yLog && !cfg.yTicks) {          // headroom: extend to the next nice tick
+      const t = niceTicks(y0, y1, 5), step = t.length > 1 ? t[1] - t[0] : y1;
+      if (t.at(-1) < y1) y1 = +(t.at(-1) + step).toFixed(10);
+    }
+    const yt = cfg.yTicks || (cfg.yLog ? logTicks(y0, y1) : niceTicks(y0, y1, 5));
+    yt.forEach(v => { svg.append(sv("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }));
+      const t = sv("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end" }); t.textContent = (cfg.yFmt || F.compact)(v); svg.append(t); });
+    xt.forEach(v => { const t = sv("text", { x: sx(v), y: H - m.b + 16, "text-anchor": "middle" }); t.textContent = (cfg.xFmt || F.compact)(v); svg.append(t); });
+    svg.append(sv("line", { class: "axisline", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+    if (cfg.xTitle) { const t = sv("text", { class: "axis-title", x: (m.l + W - m.r) / 2, y: H - 6, "text-anchor": "middle" }); t.textContent = cfg.xTitle; svg.append(t); }
+    if (cfg.yTitle) { const t = sv("text", { class: "axis-title", x: -(m.t + H - m.b) / 2, y: 13, transform: "rotate(-90)", "text-anchor": "middle" }); t.textContent = cfg.yTitle; svg.append(t); }
+    cfg.series.forEach(s => {
+      const pts = s.points.filter(p => p[0] >= x0 && p[0] <= x1 && (!cfg.yLog || p[1] > 0));
+      if (cfg.area) {
+        const a = `M${sx(pts[0][0])},${sy(y0)} ` + pts.map(p => `L${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" ") + ` L${sx(pts.at(-1)[0])},${sy(y0)} Z`;
+        svg.append(sv("path", { d: a, fill: css(s.color), "fill-opacity": 0.1, stroke: "none" }));
+      }
+      svg.append(sv("path", { d: "M" + pts.map(p => `${sx(p[0]).toFixed(1)},${sy(p[1]).toFixed(1)}`).join(" L"), fill: "none", stroke: css(s.color), "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    });
+    (cfg.marks || []).forEach(mk => {
+      svg.append(sv("circle", { cx: sx(mk.x), cy: sy(mk.y), r: 5, fill: css(mk.color), stroke: css("--card"), "stroke-width": 2 }));
+      const t = sv("text", { x: sx(mk.x) + (mk.dx ?? 8), y: sy(mk.y) + (mk.dy ?? -8), "text-anchor": mk.anchor || "start", style: "fill:var(--ink);font-size:11.5px" }); t.textContent = mk.text; svg.append(t);
+    });
+    const xh = sv("line", { class: "xhair", y1: m.t, y2: H - m.b, visibility: "hidden" }); svg.append(xh);
+    const dots = cfg.series.map(s => { const c = sv("circle", { r: 4.5, fill: css(s.color), stroke: css("--card"), "stroke-width": 2, visibility: "hidden" }); svg.append(c); return c; });
+    const hit = sv("rect", { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: "transparent" }); svg.append(hit);
+    box.append(svg);
+    const tip = el("div", { class: "tip", hidden: "" }); box.append(tip);
+    const move = ev => {
+      const r = svg.getBoundingClientRect(); const px = (ev.clientX - r.left) * W / r.width;
+      if (px < m.l || px > W - m.r) return leave();
+      let html = "", best = null;
+      cfg.series.forEach((s, i) => {
+        let near = null, d = Infinity;
+        for (const p of s.points) { const dd = Math.abs(sx(p[0]) - px); if (dd < d) { d = dd; near = p; } }
+        if (!near) return; best = best || near;
+        dots[i].setAttribute("cx", sx(near[0])); dots[i].setAttribute("cy", sy(near[1])); dots[i].setAttribute("visibility", "visible");
+        html += `<div><i style="background:${css(s.color)}"></i>${esc(s.name)}: <b>${(cfg.tipY || cfg.yFmt || F.compact)(near[1])}</b></div>`;
+      });
+      xh.setAttribute("x1", sx(best[0])); xh.setAttribute("x2", sx(best[0])); xh.setAttribute("visibility", "visible");
+      tip.innerHTML = `<div class="k">${cfg.tipX ? cfg.tipX(best[0]) : F.int(best[0])}</div>` + html;
+      tip.hidden = false; tip.style.left = (sx(best[0]) / W * r.width) + "px"; tip.style.top = (m.t / H * r.height + 8) + "px";
+    };
+    const leave = () => { tip.hidden = true; xh.setAttribute("visibility", "hidden"); dots.forEach(d => d.setAttribute("visibility", "hidden")); };
+    hit.addEventListener("pointermove", move); hit.addEventListener("pointerleave", leave);
+  };
+  reg(box, draw);
+}
+/* ---------- svg column chart ---------- */
+function columnChart(box, cfg) {
+  const draw = () => {
+    box.innerHTML = "";
+    const W = Math.max(300, box.clientWidth), H = 250, m = { l: 48, r: 10, t: 14, b: 40 };
+    const n = cfg.values.length, y1 = Math.max(...cfg.values) * 1.08;
+    const band = (W - m.l - m.r) / n, bw = Math.min(24, band - 2);
+    const sy = v => H - m.b - v / y1 * (H - m.t - m.b);
+    const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": cfg.label || "" });
+    niceTicks(0, y1, 4).forEach(v => { svg.append(sv("line", { class: "gridline", x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v) }));
+      const t = sv("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end" }); t.textContent = v + "%"; svg.append(t); });
+    const tip = el("div", { class: "tip", hidden: "" });
+    cfg.values.forEach((v, i) => {
+      const x = m.l + i * band + (band - bw) / 2, y = sy(v), h = H - m.b - y;
+      const r = Math.min(4, h, bw / 2);
+      const d = `M${x},${H - m.b} V${y + r} Q${x},${y} ${x + r},${y} H${x + bw - r} Q${x + bw},${y} ${x + bw},${y + r} V${H - m.b} Z`;
+      const p = sv("path", { d, fill: css(cfg.color) }); svg.append(p);
+      if (i % (cfg.every || 1) === 0 || i === n - 1) { const t = sv("text", { x: x + bw / 2, y: H - m.b + 15, "text-anchor": "middle" }); t.textContent = cfg.labels[i]; svg.append(t); }
+      const hit = sv("rect", { x: m.l + i * band, y: m.t, width: band, height: H - m.t - m.b, fill: "transparent" });
+      hit.addEventListener("pointerenter", () => { tip.innerHTML = `<div class="k">${esc(cfg.tipLabel(i))}</div><b>${v.toFixed(2)}%</b>`; tip.hidden = false;
+        const rr = svg.getBoundingClientRect(); tip.style.left = ((x + bw / 2) / W * rr.width) + "px"; tip.style.top = (y / H * rr.height) + "px"; p.setAttribute("fill-opacity", .8); });
+      hit.addEventListener("pointerleave", () => { tip.hidden = true; p.setAttribute("fill-opacity", 1); });
+      svg.append(hit);
+    });
+    svg.append(sv("line", { class: "axisline", x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }));
+    const t = sv("text", { class: "axis-title", x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle" }); t.textContent = cfg.xTitle; svg.append(t);
+    box.append(svg); box.append(tip);
+  };
+  reg(box, draw);
+}
+/* one redraw function per chart container; re-rendering a container replaces its entry */
+const charts = new Map();
+function reg(box, draw) { charts.set(box, draw); draw(); }
+const redrawAll = () => charts.forEach(f => f());
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(redrawAll, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redrawAll);
+new MutationObserver(redrawAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+const legend = (box, items) => { box.innerHTML = items.map(([n, c]) => `<span><i style="background:var(${c})"></i>${esc(n)}</span>`).join(""); };
+const finding = (title, body) => `<div class="finding"><b>${title}</b><p>${body}</p></div>`;
+
+/* ================= SECTIONS ================= */
+const R = D.raw, C = D.clean, CS = D.cleaning.sources;
+
+/* sources table */
+(function () {
+  const t = $("#tbl-sources");
+  t.innerHTML = `<thead><tr><th>Source</th><th>What it is and how we got it</th><th class="r">Raw tokens</th><th class="r">Clean tokens</th><th class="r">Share</th></tr></thead>`;
+  const tb = el("tbody");
+  SRC.forEach((s, i) => {
+    const m = D.sources_meta[s], r = R.sources[s], c = C.sources[s];
+    if (!r || !c) return;
+    tb.append(el("tr", {}, `<td><b>${esc(m.label)}</b><br><span class="note">${esc(m.kind)}</span></td>
+      <td style="min-width:260px">${esc(m.how)} <a href="${m.url}" target="_blank" rel="noopener">Source</a> · <span class="note">${esc(m.licence)}</span></td>
+      <td class="r">${F.int(r.tokens)}</td><td class="r">${F.int(c.tokens)}</td><td class="r">${F.pct(100 * c.tokens / C.total.tokens)}</td>`));
+  });
+  tb.append(el("tr", {}, `<td><b>Total</b></td><td></td><td class="r"><b>${F.int(R.total.tokens)}</b></td><td class="r"><b>${F.int(C.total.tokens)}</b></td><td class="r">100%</td>`));
+  t.append(tb);
+})();
+
+/* pipeline */
+(function () {
+  const sentN = D.lengths.total.sentence_length_words.n;
+  const stages = [
+    ["raw/", "Downloads", F.bytes(D.raw_bytes), `${F.int(D.raw_files)} files: 2 compressed wiki dumps, news HTML pages, 8 IndicCorp slices`],
+    ["text/", "Plain text", F.compact(R.total.lines) + " lines", `${F.bytes(R.total.bytes)}. Markup, wrappers and headlines removed; UTF-8, LF line endings`],
+    ["clean/", "Clean text", F.compact(C.total.lines) + " lines", "Normalized, repaired, filtered and de-duplicated"],
+    ["sentences/", "Sentences", F.compact(sentN) + " sentences", "One sentence per line, ready for phase 2"],
+  ];
+  $("#pipe").innerHTML = stages.map(([f, n, v, d]) => `<div><span class="folder">${f}</span><span>${n}</span><b class="num">${v}</b><p>${d}</p></div>`).join("");
+  $("#fmt").textContent = D.format_check.trim();
+})();
+
+/* raw categories */
+(function () {
+  const cats = Object.entries(R.total.categories).sort((a, b) => b[1].tokens - a[1].tokens);
+  const box = $("#raw-cats"), ex = $("#raw-cat-ex");
+  const max = cats[0][1].tokens;
+  const show = (name) => {
+    box.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === name));
+    const c = R.total.categories[name];
+    ex.innerHTML = `<span class="note" style="width:100%">${esc(name)}: ${F.int(c.types)} distinct forms. Most frequent:</span>` +
+      c.examples.slice(0, 15).map(w => `<span class="chip">${esc(w)}</span>`).join("");
+  };
+  cats.forEach(([name, c]) => {
+    const b = el("button", { class: "bar-row", "data-c": name, "aria-pressed": "false" });
+    b.innerHTML = `<span class="lab">${esc(name)}</span><span class="track"><span class="fill" style="width:${(100 * c.tokens / max).toFixed(2)}%"></span></span>
+      <span class="val">${F.pct(100 * c.tokens / R.total.tokens)}</span>`;
+    b.addEventListener("click", () => show(name));
+    box.append(b);
+  });
+  show(cats[1][0]);
+})();
+
+/* cleaning rules table + examples + before/after */
+(function () {
+  const rules = [
+    ["legacy_font", "Legacy font", "Kannada typed in an old ASCII font and converted badly (ಸಂಸ್ಕøತ). ø→ೃ is repaired first; other broken sentences are removed"],
+    ["wiki_markup", "Wiki markup", "Leftover headings (=…=), table rows and templates"],
+    ["too_short", "Too short", "Fewer than 3 Kannada words: titles, captions, menu items"],
+    ["not_kannada", "Not Kannada", "Less than 60% of the words are Kannada: English, tables of numbers"],
+    ["duplicate", "Duplicate", "Exact repeat of a line already kept, in any source"],
+  ];
+  const srcs = SRC.filter(s => CS[s]);
+  const t = $("#tbl-rules");
+  t.innerHTML = `<thead><tr><th>Rule</th><th>Why</th>${srcs.map(s => `<th class="r">${SRC_LABEL[s]}</th>`).join("")}</tr></thead>`;
+  const tb = el("tbody");
+  rules.forEach(([k, n, why]) => tb.append(el("tr", {}, `<td><b>${n}</b></td><td style="min-width:220px" class="note">${esc(why)}</td>` +
+    srcs.map(s => `<td class="r">${F.int(CS[s].dropped_lines[k] || 0)}</td>`).join(""))));
+  tb.append(el("tr", {}, `<td><b>Kept</b></td><td class="note">Lines in the clean corpus</td>` + srcs.map(s => `<td class="r"><b>${F.int(CS[s].lines_out)}</b><br><span class="note">of ${F.int(CS[s].lines_in)}</span></td>`).join("")));
+  t.append(tb);
+
+  const tabs = $("#rule-tabs");
+  tabs.innerHTML = rules.map(([k, n], i) => `<button data-v="${k}" aria-pressed="${i === 0}">${n}</button>`).join("");
+  const showEx = k => {
+    const items = srcs.flatMap(s => (CS[s].examples[k] || []).slice(0, 2).map(x => [s, x]));
+    $("#rule-ex").innerHTML = items.map(([s, x]) => `<li lang="kn"><small>${SRC_LABEL[s]}</small>${esc(x.length > 280 ? x.slice(0, 280) + "…" : x)}</li>`).join("") || `<li>No examples</li>`;
+  };
+  seg("#rule-tabs", showEx); showEx("legacy_font");
+
+  const rows = [
+    ["Tokens", R.total.tokens, C.total.tokens, F.int],
+    ["Types (distinct forms)", R.total.types, C.total.types, F.int],
+    ["Type–token ratio", R.total.ttr, C.total.ttr, F.dec4],
+    ["Hapax legomena (types seen once)", R.total.hapax, C.total.hapax, F.int],
+    ["Hapax share of types", R.total.hapax_pct_of_types, C.total.hapax_pct_of_types, F.pct],
+    ["Types for 50% coverage", R.total.coverage["50"], C.total.coverage["50"], F.int],
+    ["Types for 90% coverage", R.total.coverage["90"], C.total.coverage["90"], F.int],
+  ];
+  $("#tbl-ba").innerHTML = `<thead><tr><th>Measure</th><th class="r">Raw</th><th class="r">Clean</th><th class="r">Change</th></tr></thead><tbody>` +
+    rows.map(([n, a, b, f]) => `<tr><td>${n}</td><td class="r">${f(a)}</td><td class="r">${f(b)}</td><td class="r">${(b >= a ? "+" : "−") + Math.abs(100 * (b - a) / a).toFixed(1)}%</td></tr>`).join("") + "</tbody>";
+})();
+
+/* type-token bars */
+(function () {
+  const sel = $("#tt-src");
+  SRC.forEach(s => { if (C.sources[s]) sel.append(el("option", { value: s }, SRC_LABEL[s])); });
+  let stage = "clean";
+  const draw = () => {
+    const S = D[stage], src = sel.value, d = src === "total" ? S.total : S.sources[src];
+    barList($("#tt-bars"), d.top.slice(0, 30).map(([w, f]) => ({ label: w, value: f, sub: F.pct(100 * f / d.tokens) })), { kn: true });
+  };
+  seg("#tt-stage", v => { stage = v; draw(); });
+  sel.addEventListener("change", draw);
+  draw();
+  $("#tbl-var").innerHTML = `<thead><tr><th>Form A</th><th class="r">Count</th><th>Form B</th><th class="r">Count</th><th class="r">B share</th><th>Difference</th></tr></thead><tbody>` +
+    D.variants.map(([a, ca, b, cb, note]) => `<tr><td class="kn">${esc(a)}</td><td class="r">${F.int(ca)}</td><td class="kn">${esc(b)}</td><td class="r">${F.int(cb)}</td><td class="r">${F.pct(100 * cb / ((ca + cb) || 1))}</td><td class="note">${esc(note)}</td></tr>`).join("") + "</tbody>";
+  barList($("#fof"), Object.entries(C.total.freq_of_freq).map(([k, v]) => ({ label: k === ">10" ? "More than 10 times" : k === "1" ? "Once (hapax)" : `${k} times`, value: v, sub: F.pct(100 * v / C.total.types) })), { color: "--s2" });
+})();
+
+/* lookup */
+(function () {
+  const idx = new Map(D.lookup.map((r, i) => [r[0], i]));
+  const inp = $("#lookup"), out = $("#lookup-out");
+  const run = () => {
+    const q = inp.value.trim().normalize("NFC").replace(/[​-‍⁠﻿]/g, "");
+    if (!q) { out.innerHTML = `<p class="note">Try ಮತ್ತು, ಸರ್ಕಾರ, ಬೆಂಗಳೂರು or ಕ್ರಿಕೆಟ್.</p>`; return; }
+    const i = idx.get(q);
+    if (i == null) {
+      const pre = D.lookup.filter(r => r[0].startsWith(q)).slice(0, 12);
+      out.innerHTML = `<p class="note">“<span class="kn">${esc(q)}</span>” is not among the top ${F.int(D.lookup.length)} types, so it occurs fewer than ${F.int(D.lookup.at(-1)[1])} times.</p>` +
+        (pre.length ? `<p class="note" style="margin-top:8px">Frequent words starting with it:</p><div class="chips">${pre.map(r => `<span class="chip">${esc(r[0])}<small>${F.int(r[1])}</small></span>`).join("")}</div>` : "");
+      return;
+    }
+    const [w, f, cum] = D.lookup[i];
+    out.innerHTML = `<div class="lookup-out"><div><span>Rank</span><b class="num">${F.int(i + 1)}</b></div><div><span>Occurrences</span><b class="num">${F.int(f)}</b></div><div><span>Per million words</span><b class="num">${(1e6 * f / C.total.tokens).toFixed(1)}</b></div></div>
+      <p class="note" style="margin-top:8px">The ${F.int(i + 1)} most frequent words, up to and including this one, cover ${cum.toFixed(2)}% of the corpus.</p>`;
+  };
+  inp.addEventListener("input", run); run();
+})();
+
+/* coverage */
+(function () {
+  const levels = ["10", "25", "50", "75", "90", "95", "99"];
+  const tbl = $("#tbl-cov");
+  const cols = [["Raw, all", R.total], ["Clean, all", C.total], ...SRC.filter(s => C.sources[s]).map(s => [SRC_LABEL[s], C.sources[s]])];
+  tbl.innerHTML = `<thead><tr><th>Coverage</th>${cols.map(c => `<th class="r">${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+    levels.map(l => `<tr><td>${l}%</td>${cols.map(c => `<td class="r">${F.int(c[1].coverage[l])}</td>`).join("")}</tr>`).join("") +
+    `<tr><td>All types</td>${cols.map(c => `<td class="r">${F.int(c[1].types)}</td>`).join("")}</tr></tbody>`;
+  const box = $("#cov-chart");
+  const render = mode => {
+    let series;
+    if (mode === "stage") series = [{ name: "Raw", color: "--s1", points: R.total.coverage_curve }, { name: "Clean", color: "--s2", points: C.total.coverage_curve }];
+    else series = SRC.filter(s => C.sources[s]).map((s, i) => ({ name: SRC_LABEL[s], color: SER[i], points: C.sources[s].coverage_curve }));
+    legend($("#cov-legend"), series.map(s => [s.name, s.color]));
+    const marks = mode === "stage" ? ["50", "90"].map(l => ({ x: C.total.coverage[l], y: +l, color: "--s2", text: `${l}% → ${F.compact(C.total.coverage[l])} types`, dx: -8, anchor: "end" })) : [];
+    lineChart(box, { series, xLog: true, yDomain: [0, 100], yTicks: [0, 25, 50, 75, 100], yFmt: v => v + "%", tipY: v => v.toFixed(2) + "%", xTitle: "Number of most frequent types (log scale)", yTitle: "Coverage of running text", tipX: v => `Top ${F.int(v)} types`, marks, label: "Coverage curve" });
+  };
+  seg("#cov-mode", render); render("stage");
+  const c = C.total.coverage;
+  $("#cov-findings").innerHTML =
+    finding(`${F.int(c["50"])} words cover half the text`, `Half of all running Kannada words come from just ${F.int(c["50"])} types, ${F.pct(100 * c["50"] / C.total.types)} of the vocabulary. Most of these are postpositions, pronouns and common verbs.`) +
+    finding(`But 90% needs ${F.int(c["90"])} types`, `Going from 90% to 95% coverage takes ${F.int(c["95"] - c["90"])} more types. Kannada attaches case endings and suffixes to the stem (ಮನೆ, ಮನೆಯ, ಮನೆಗೆ, ಮನೆಯಲ್ಲಿ…), so every stem appears in many surface forms.`);
+})();
+
+/* zipf + heaps */
+(function () {
+  legend($("#zipf-legend"), [["Raw", "--s1"], ["Clean", "--s2"]]);
+  lineChart($("#zipf-chart"), { series: [{ name: "Raw", color: "--s1", points: R.total.zipf }, { name: "Clean", color: "--s2", points: C.total.zipf }],
+    xLog: true, yLog: true, xTitle: "Rank (log)", yTitle: "Frequency (log)", tipX: v => "Rank " + F.int(v), tipY: F.int, label: "Zipf plot" });
+  legend($("#heaps-legend"), [["Raw", "--s1"], ["Clean", "--s2"]]);
+  lineChart($("#heaps-chart"), { series: [{ name: "Raw", color: "--s1", points: R.total.heaps }, { name: "Clean", color: "--s2", points: C.total.heaps }],
+    xTitle: "Tokens read", yTitle: "Distinct types seen", tipX: v => F.int(v) + " tokens", tipY: F.int, area: false, label: "Heaps curve" });
+  const h = C.total.heaps, a = h[Math.floor(h.length / 2)], b = h.at(-1);
+  const beta = Math.log(b[1] / a[1]) / Math.log(b[0] / a[0]);
+  D._heapsBeta = beta;
+  $("#law-findings").innerHTML =
+    finding(`Zipf slope ${F.dec2(C.total.zipf_slope_r10_10k)}`, `Between ranks 10 and 10,000 the log–log line has a slope of ${F.dec2(C.total.zipf_slope_r10_10k)}, flatter than the classic −1 seen for English. The frequency mass is spread over more word forms because of rich morphology.`) +
+    finding(`Vocabulary grows as N<sup>${beta.toFixed(2)}</sup>`, `Doubling the corpus still adds about ${Math.round(100 * (2 ** beta - 1))}% more distinct types. Even at ${F.compact(b[0])} tokens the curve has not flattened, so a word-level vocabulary for phase 2 will always have unseen words. Subword units are needed.`);
+})();
+
+/* segmentation */
+(function () {
+  const S = D.segmentation.stats, srcs = SRC.filter(s => S[s]);
+  const rows = [
+    ["suppressed_chain", "Abbreviation chain", "ಕಿ.ಮೀ.  ಕ್ರಿ.ಶ.  ಸಿ.ಟಿ."],
+    ["suppressed_akshara1", "Single akshara", "ಡಾ.  ಶ್ರೀ.  ಕೆ.  ಶೇ.  ರೂ."],
+    ["suppressed_letter", "English letter name", "ಎಸ್.  ಆರ್.  ಎನ್.  ಎಚ್."],
+    ["suppressed_abbrev", "Listed abbreviation", "ಉದಾ.  ಡಬ್ಲ್ಯು.  ಝಡ್."],
+    ["suppressed_latin", "Latin initial / title", "K.  Dr.  Mr."],
+    ["suppressed_listnum", "List number", "1.  ೨."],
+    ["missing_space_repaired", "Missing space repaired (split)", "ರಾಜಧಾನಿಯಾಗಿತ್ತು.ಈ → two sentences"],
+  ];
+  const tot = k => srcs.reduce((a, s) => a + (S[s][k] || 0), 0);
+  $("#tbl-seg").innerHTML = `<thead><tr><th>Case</th><th>Examples</th>${srcs.map(s => `<th class="r">${SRC_LABEL[s]}</th>`).join("")}<th class="r">Total</th></tr></thead><tbody>` +
+    rows.map(([k, n, ex]) => `<tr><td>${n}</td><td class="kn" style="white-space:nowrap">${esc(ex)}</td>${srcs.map(s => `<td class="r">${F.int(S[s][k] || 0)}</td>`).join("")}<td class="r"><b>${F.int(tot(k))}</b></td></tr>`).join("") +
+    `<tr><td><b>Sentences produced</b></td><td></td>${srcs.map(s => `<td class="r"><b>${F.int(S[s].sentences)}</b></td>`).join("")}<td class="r"><b>${F.int(tot("sentences"))}</b></td></tr></tbody>`;
+  const Cm = D.segmentation.comparison, cs = SRC.filter(s => Cm.per_source[s]);
+  $("#tbl-cmp").innerHTML = `<thead><tr><th>Source</th><th class="r">Paragraphs</th><th class="r">Sentences (ours)</th><th class="r">Sentences (IndicNLP)</th><th class="r">Identical split</th></tr></thead><tbody>` +
+    cs.map(s => { const x = Cm.per_source[s]; return `<tr><td>${SRC_LABEL[s]}</td><td class="r">${F.int(x.paragraphs)}</td><td class="r">${F.int(x.sentences_ours)}</td><td class="r">${F.int(x.sentences_indicnlp)}</td><td class="r">${F.pct(x.identical_paragraph_pct)}</td></tr>`; }).join("") + "</tbody>";
+  $("#cmp-words").innerHTML = Cm.split_only_by_indicnlp_top.slice(0, 24).map(([w, n]) => `<span class="chip">${esc(w)}<small>${n}</small></span>`).join("");
+})();
+
+/* lengths */
+(function () {
+  const L = D.lengths, srcs = SRC.filter(s => L.sources[s]);
+  legend($("#sl-legend"), srcs.map((s, i) => [SRC_LABEL[s], SER[i]]));
+  const toPts = h => { const n = h.reduce((a, b) => a + b, 0); return h.slice(1, 61).map((v, i) => [i + 1, 100 * v / n]); };
+  lineChart($("#sl-chart"), { series: srcs.map((s, i) => ({ name: SRC_LABEL[s], color: SER[i], points: toPts(L.sources[s].sentence_length_words.hist) })),
+    xDomain: [1, 60], xTicks: [1, 10, 20, 30, 40, 50, 60], xFmt: v => v, yFmt: v => v + "%", tipY: v => v.toFixed(2) + "%", tipX: v => `${v} words`,
+    xTitle: "Sentence length (words)", yTitle: "Share of sentences", label: "Sentence length" });
+  const cols = [...srcs.map(s => [SRC_LABEL[s], L.sources[s].sentence_length_words]), ["All", L.total.sentence_length_words]];
+  const st = [["Sentences", "n", F.int], ["Mean", "mean", F.dec1], ["Median", "median", F.int], ["Mode", "mode", F.int], ["Std. dev.", "std", F.dec1], ["95th percentile", "p95", F.int], ["Longest", "max", F.int]];
+  $("#tbl-sl").innerHTML = `<thead><tr><th>Words per sentence</th>${cols.map(c => `<th class="r">${c[0]}</th>`).join("")}</tr></thead><tbody>` +
+    st.map(([n, k, f]) => `<tr><td>${n}</td>${cols.map(c => `<td class="r">${f(c[1][k])}</td>`).join("")}</tr>`).join("") + "</tbody>";
+
+  // akshara demo
+  const demo = ["ಕ್ಷೇತ್ರ", "ಕರ್ನಾಟಕ", "ಸಂಸ್ಕೃತಿ"];
+  const AK = /(?:[ಕ-ಹೝೞ]಼?(?:್[ಕ-ಹೝೞ]಼?)*(?:್|[ಾ-ೌೕೖೢೣ]+)?|[ಅ-ಔೠೡ])[ಀ-ಃೳ]*|./gu;
+  const gseg = window.Intl && Intl.Segmenter ? new Intl.Segmenter("kn", { granularity: "grapheme" }) : null;
+  $("#ak-demo").innerHTML = demo.map(w => {
+    const aks = w.match(AK), cps = [...w];
+    const gr = gseg ? [...gseg.segment(w)].map(s => s.segment) : null;
+    return `<div class="ak-row"><span class="lbl">${aks.length} aksharas</span>${aks.map(a => `<span class="ak">${a}</span>`).join("")}</div>
+      ${gr ? `<div class="ak-row"><span class="lbl">${gr.length} graphemes*</span>${gr.map(a => `<span class="ak" style="border-style:dashed">${a}</span>`).join("")}</div>` : ""}
+      <div class="ak-row" style="margin-bottom:8px"><span class="lbl">${cps.length} code points</span>${cps.map(c => `<span class="cp"><span>${c === "್" || /[ಾ-ೌಂಃ]/.test(c) ? "◌" + c : c}</span>U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}</span>`).join("")}</div>`;
+  }).join("") + (gseg ? `<p class="note">* Unicode's default “user-perceived character” segmentation, as computed by this browser. It splits conjuncts
+    such as ಕ್ಷ into ಕ್ + ಷ, so it cannot be used to count Kannada letters; our akshara splitter is used instead.</p>` : "");
+
+  const box = $("#wl-chart");
+  let unit = "aksharas", w = "tokens";
+  const render = () => {
+    const key = `word_length_${unit}_${w}`, d = L.total[key], h = d.hist, n = h.reduce((a, b) => a + b, 0);
+    const vals = h.slice(1).map(v => 100 * v / n), cap = h.length - 1;
+    const labels = vals.map((_, i) => i + 1 === cap ? cap + "+" : String(i + 1));
+    columnChart(box, { values: vals, labels, color: unit === "aksharas" ? "--s1" : "--s2", every: unit === "aksharas" ? 1 : 2,
+      xTitle: `Word length (${unit === "aksharas" ? "aksharas" : "Unicode code points"})`, tipLabel: i => `${labels[i]} ${unit === "aksharas" ? "aksharas" : "code points"}`, label: "Word length" });
+    $("#wl-note").textContent = `Mean ${d.mean.toFixed(2)}, median ${d.median}, mode ${d.mode} ${unit === "aksharas" ? "aksharas" : "code points"} per ${w === "tokens" ? "word in running text" : "distinct word"}. ` +
+      `On average one akshara takes ${L.total.codepoints_per_akshara_types_mean.toFixed(2)} code points.`;
+  };
+  seg("#wl-unit", v => { unit = v; render(); });
+  seg("#wl-w", v => { w = v; render(); });
+  render();
+  $("#longwords").innerHTML = L.total.longest_word_types.slice(0, 16).map(([wd, a, c]) => `<span class="chip">${esc(wd)}<small>${a} ak · ${c} cp</small></span>`).join("");
+})();
+
+/* observations (filled from data) */
+(function () {
+  const items = window.OBSERVATIONS ? window.OBSERVATIONS(D, F) : [];
+  $("#obs").innerHTML = items.map((t, i) => `<li><span>${String(i + 1).padStart(2, "0")}</span><p>${t}</p></li>`).join("");
+})();
+
+/* raw findings */
+(function () {
+  const c = R.total.categories, T = R.total.tokens, g = k => (c[k] || { tokens: 0, types: 0 });
+  const punct = g("Kannada + punctuation"), zw = g("Kannada with zero-width char");
+  $("#raw-findings").innerHTML =
+    finding(`${F.pct(100 * punct.types / R.total.types)} of raw types are punctuation artifacts`, `Words glued to punctuation (ಇದೆ. / ಇದೆ, / “ಇದೆ) are counted as new types. That is ${F.int(punct.types)} fake word forms, so the raw type count is inflated.`) +
+    finding(`${F.int(zw.types)} types differ only by an invisible character`, `The zero-width non-joiner (U+200C) changes how a conjunct is drawn, not what the word is. ಕಾಂಗ್ರೆಸ್‌ and ಕಾಂಗ್ರೆಸ್ look almost the same but count as two types until it is removed.`);
+})();
+
+bind();
+</script>

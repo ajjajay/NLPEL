@@ -1,0 +1,30 @@
+{
+ "wikipedia": {
+  "label": "Kannada Wikipedia",
+  "kind": "Encyclopedia",
+  "how": "Full article dump (knwiki-latest-pages-articles.xml.bz2, 116 MB compressed, dump of 2026-11-01). Wikitext converted to text with WikiExtractor 3.1.",
+  "url": "https://dumps.wikimedia.org/knwiki/latest/",
+  "licence": "CC BY-SA 4.0"
+ },
+ "wikisource": {
+  "label": "Kannada Wikisource",
+  "kind": "Literature, encyclopedia volumes",
+  "how": "Full dump (knwikisource-latest-pages-articles.xml.bz2, 81 MB compressed, dump of 2026-11-01): poetry, vachanas, classics and the Mysore University encyclopedia. Converted with WikiExtractor 3.1.",
+  "url": "https://dumps.wikimedia.org/knwikisource/latest/",
+  "licence": "CC BY-SA 4.0 / public domain texts"
+ },
+ "news": {
+  "label": "Kannada Prabha (scraped)",
+  "kind": "Current news, 2026",
+  "how": "2,000 articles found through the site's public sitemaps, downloaded on 2026-11-25 at one request per second (robots.txt allows all crawlers). Article body extracted from the HTML with trafilatura.",
+  "url": "https://www.kannadaprabha.com/",
+  "licence": "Copyright of the publisher; used for academic analysis only, not redistributed"
+ },
+ "indiccorp": {
+  "label": "IndicCorp v2 (Kannada)",
+  "kind": "Web news crawl",
+  "how": "AI4Bharat's Kannada file is 19.6 GB. We downloaded 8 evenly spaced 125 MB slices (1 GB in total) with HTTP range requests, so the sample spans the whole file. The first and last line of each slice were discarded because a byte range can cut a line in half.",
+  "url": "https://huggingface.co/datasets/ai4bharat/IndicCorpV2",
+  "licence": "See the dataset card"
+ }
+}

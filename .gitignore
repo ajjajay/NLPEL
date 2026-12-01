@@ -1,0 +1,33 @@
+# Corpus data: large (several GB) and partly copyrighted (scraped news text).
+# Regenerate with the pipeline in README.md.
+/raw/
+/text/
+/clean/
+/sentences/
+
+# Frequency lists: up to 275 MB each, above GitHub's file size limit. Regenerate with 04_analyze.py.
+results/raw/freq_*.tsv
+results/clean/freq_*.tsv
+
+# Run logs (contain local machine paths)
+*.log
+
+# Alternate build of the dashboard
+web/artifact.html
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Secrets and editor/OS files
+.env
+.env.*
+*.pem
+*.key
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

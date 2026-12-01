@@ -1,0 +1,20 @@
+== Raw inputs (sample) ==
+raw/indiccorp/chunk_0.txt: Unicode text, UTF-8 text, with very long lines (883)
+raw/news/kannadaprabha/0020ca866027a2dba897a20ed21449ce.html: HTML document, Unicode text, UTF-8 text, with very long lines (41750), with CRLF line terminators
+raw/news/kannadaprabha/002af9f3c3737249997b56f0b84b4b0d.html: HTML document, Unicode text, UTF-8 text, with very long lines (42050), with CRLF line terminators
+raw/wiki/knwiki.xml.bz2: bzip2 compressed data, block size = 900k
+
+== Plain-text outputs: before fixes ==
+text/indiccorp.txt: Unicode text, UTF-8 text, with very long lines (883)
+text/news.txt: Unicode text, UTF-8 text, with very long lines (980)
+text/wikipedia.txt: Unicode text, UTF-8 text, with very long lines (805)
+text/wikisource.txt: Unicode text, UTF-8 text, with very long lines (604)
+
+== Fixes applied ==
+none needed - all files already UTF-8 text with LF endings
+
+== Final ==
+text/indiccorp.txt: Unicode text, UTF-8 text, with very long lines (883)   lines=1716952   CR-bytes=0
+text/news.txt: Unicode text, UTF-8 text, with very long lines (980)   lines=27162   CR-bytes=0
+text/wikipedia.txt: Unicode text, UTF-8 text, with very long lines (805)   lines=568656   CR-bytes=0
+text/wikisource.txt: Unicode text, UTF-8 text, with very long lines (604)   lines=295492   CR-bytes=0
